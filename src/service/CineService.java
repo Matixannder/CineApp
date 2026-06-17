@@ -46,6 +46,7 @@ public class CineService {
     private void crearCliente() {
         System.out.print("Ingrese el nombre del cliente: ");
         String nombre = scanner.nextLine();
+        clientes.add(new Cliente(nombre));
         System.out.println("Cliente '" + nombre + "' creado exitosamente.");
     }
 
