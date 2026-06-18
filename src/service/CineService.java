@@ -125,7 +125,10 @@ public class CineService {
             return;
         }
 
-        funcion.venderAsiento();
+        if (!funcion.venderAsiento(asiento)) {
+            return;
+        }
+
         Entrada entrada = new Entrada(cliente, funcion, asiento);
         cliente.addEntrada(entrada);
         System.out.println("Entrada comprada exitosamente: " + entrada);
