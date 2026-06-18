@@ -1,9 +1,11 @@
 package service;
 
 import model.Cliente;
+import model.Entrada;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import java.util.function.Predicate;
 
 public class CineService {
     private List<Cliente> clientes;
@@ -20,7 +22,7 @@ public class CineService {
         mostrarMenu();
         while (true) {
             System.out.print("Seleccione una opción > ");
-            option = scanner.nextLine();
+            option = this.scanner.nextLine();
 
             if (option.equals("/b")) {
                 System.out.println("Saliendo...");
@@ -41,12 +43,13 @@ public class CineService {
                 default -> System.out.println("Opción inválida. Intente de nuevo.");
             }
         }
+        this.scanner.close();
     }
 
     private void crearCliente() {
         System.out.print("Ingrese el nombre del cliente: ");
-        String nombre = scanner.nextLine();
-        clientes.add(new Cliente(nombre));
+        String nombre = this.scanner.nextLine();
+        this.clientes.add(new Cliente(nombre));
         System.out.println("Cliente '" + nombre + "' creado exitosamente.");
     }
 
@@ -58,8 +61,51 @@ public class CineService {
         System.out.println("(Proximamente)");
     }
 
+    private Cliente seleccionarCliente() {
+        if (this.clientes.isEmpty()) {
+            System.out.println("No hay clientes registrados.");
+            return null;
+        }
+
+        System.out.println("--- Clientes registrados ---");
+        for (int i = 0; i < this.clientes.size(); i++) {
+            System.out.printf("%d) %s\n", i + 1, this.clientes.get(i).getNombre());
+        }
+        System.out.print("Ingrese nombre o número del cliente: ");
+        String input = this.scanner.nextLine();
+
+        input = input.matches("\\d+") ? input : "";
+        Predicate<Integer> isValidOptionNumber = (number) -> number < this.clientes.size() && number > -1;
+
+        if (!input.isEmpty() && isValidOptionNumber.test(Integer.valueOf(input) - 1)) {
+            return this.clientes.get(Integer.valueOf(input) - 1);
+        }
+
+        for (Cliente c : this.clientes) {
+            if (c.getNombre().equalsIgnoreCase(input)) {
+                return c;
+            }
+        }
+
+        System.out.println("Cliente no encontrado.");
+        return null;
+    }
+
     private void verEntradasCliente() {
-        System.out.println("(Proximamente)");
+        Cliente cliente = seleccionarCliente();
+        if (cliente == null) {
+            return;
+        }
+
+        if (cliente.getEntradas().isEmpty()) {
+            System.out.println("El cliente '" + cliente.getNombre() + "' no tiene entradas.");
+            return;
+        }
+
+        System.out.println("--- Entradas de " + cliente.getNombre() + " ---");
+        for (Entrada e : cliente.getEntradas()) {
+            System.out.println(e);
+        }
     }
 
     private void mostrarMenu() {
