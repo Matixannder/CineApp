@@ -2,6 +2,8 @@ package service;
 
 import model.Cliente;
 import model.Entrada;
+import model.Pelicula;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -10,11 +12,26 @@ import java.util.function.Predicate;
 public class CineService {
     private List<Cliente> clientes;
     private Scanner scanner;
+    private List<Pelicula> peliculasDisponibles;
 
     public CineService(Scanner scanner) {
         this.clientes = new ArrayList<>();
         this.scanner = scanner;
+        this.peliculasDisponibles = List.of(
+            new Pelicula("The Dark Knight", 152),
+            new Pelicula("Fight Club", 139),
+            new Pelicula("Kung Fu Panda", 92),
+            new Pelicula("Inception", 148),
+            new Pelicula("The Matrix", 136),
+            new Pelicula("Interstellar", 169),
+            new Pelicula("Pulp Fiction", 154),
+            new Pelicula("Forrest Gump", 142),
+            new Pelicula("The Shawshank Redemption", 142),
+            new Pelicula("Parasite", 132),
+            new Pelicula("Spirited Away", 125)
+        );
     }
+
 
     public void iniciar() {
         String option;
