@@ -25,6 +25,8 @@ public class Entrada {
 
     @Override
     public String toString() {
-        return String.format("Entrada de %s", cliente.getNombre());
+        return String.format("Entrada de %s | %s - %s | Asiento %d",
+            cliente.getNombre(), funcion.getPelicula().getTitulo(),
+            funcion.getHorario(), asiento);
     }
 }

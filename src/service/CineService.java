@@ -2,6 +2,7 @@ package service;
 
 import model.Cliente;
 import model.Entrada;
+import model.Funcion;
 import model.Pelicula;
 
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ public class CineService {
     private List<Cliente> clientes;
     private Scanner scanner;
     private List<Pelicula> peliculasDisponibles;
+    private List<Funcion> funciones;
 
     public CineService(Scanner scanner) {
         this.clientes = new ArrayList<>();
@@ -29,6 +31,20 @@ public class CineService {
             new Pelicula("The Shawshank Redemption", 142),
             new Pelicula("Parasite", 132),
             new Pelicula("Spirited Away", 125)
+        );
+        this.funciones = List.of(
+            new Funcion(peliculasDisponibles.get(0), "14:30", 50),
+            new Funcion(peliculasDisponibles.get(0), "19:00", 50),
+            new Funcion(peliculasDisponibles.get(1), "16:00", 40),
+            new Funcion(peliculasDisponibles.get(2), "15:00", 60),
+            new Funcion(peliculasDisponibles.get(3), "20:00", 45),
+            new Funcion(peliculasDisponibles.get(4), "18:30", 50),
+            new Funcion(peliculasDisponibles.get(5), "21:00", 40),
+            new Funcion(peliculasDisponibles.get(6), "17:00", 50),
+            new Funcion(peliculasDisponibles.get(7), "14:00", 55),
+            new Funcion(peliculasDisponibles.get(8), "22:00", 35),
+            new Funcion(peliculasDisponibles.get(9), "19:30", 50),
+            new Funcion(peliculasDisponibles.get(10), "16:30", 45)
         );
     }
 
@@ -71,11 +87,71 @@ public class CineService {
     }
 
     private void verCartelera() {
-        System.out.println("(Proximamente)");
+        System.out.println("--- Cartelera ---");
+        for (Funcion f : this.funciones) {
+            System.out.printf("%s - %s (%d min) | Asientos: %d/%d\n",
+                f.getPelicula().getTitulo(),
+                f.getHorario(),
+                f.getPelicula().getDuracionEnMinutos(),
+                f.getAsientosDisponibles(),
+                f.getCapacidad());
+        }
     }
 
     private void comprarEntrada() {
-        System.out.println("(Proximamente)");
+        Cliente cliente = seleccionarCliente();
+        if (cliente == null) return;
+
+        Funcion funcion = seleccionarFuncion();
+        if (funcion == null) return;
+
+        if (funcion.getAsientosDisponibles() <= 0) {
+            System.out.println("No hay asientos disponibles para esta función.");
+            return;
+        }
+
+        System.out.print("Ingrese número de asiento (1-" + funcion.getCapacidad() + "): ");
+        String input = this.scanner.nextLine();
+
+        int asiento;
+        try {
+            asiento = Integer.parseInt(input);
+            if (asiento < 1 || asiento > funcion.getCapacidad()) {
+                System.out.println("Número de asiento inválido.");
+                return;
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Número de asiento inválido.");
+            return;
+        }
+
+        funcion.venderAsiento();
+        Entrada entrada = new Entrada(cliente, funcion, asiento);
+        cliente.addEntrada(entrada);
+        System.out.println("Entrada comprada exitosamente: " + entrada);
+    }
+
+    private Funcion seleccionarFuncion() {
+        System.out.println("--- Funciones disponibles ---");
+        for (int i = 0; i < this.funciones.size(); i++) {
+            Funcion f = this.funciones.get(i);
+            System.out.printf("%d) %s - %s (%d asientos disponibles)\n",
+                i + 1, f.getPelicula().getTitulo(), f.getHorario(), f.getAsientosDisponibles());
+        }
+        System.out.print("Seleccione función (o /b para volver): ");
+        String input = this.scanner.nextLine();
+
+        if (input.equals("/b")) return null;
+
+        try {
+            int index = Integer.parseInt(input) - 1;
+            if (index >= 0 && index < this.funciones.size()) {
+                return this.funciones.get(index);
+            }
+        } catch (NumberFormatException ignored) {}
+
+        System.out.println("Función no encontrada.");
+        return null;
     }
 
     private Cliente seleccionarCliente() {
